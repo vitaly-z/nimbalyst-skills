@@ -21,19 +21,32 @@ allowed-tools:
   - tracker_list
   - tracker_get
   - tracker_link_session
+  - tracker_define_type
+  - Skill
+  - extensions_list
+  - extension_set_enabled
+  - listPages
+  - searchPages
+  - readCollabDoc
+  - createSharedDoc
+  - applyCollabDocEdit
+  - importFileToPages
+  - moveSharedItem
+  - setPageType
+  - setPageFields
 ---
 # Nimbalyst Tutorial
 
 Nimbalyst is the open-source visual workspace for building with Codex, Claude Code, and more. Manage your agents, sessions, tasks, and files. Visually edit markdown, mockups, diagrams, diffs, and code. Extend.
 
-This tutorial puts you hands-on with all of that in 35 to 45 minutes, on a real codebase.
+This tutorial puts you hands-on with all of that in 45 to 55 minutes, on a real codebase.
 
 One guided tutorial, two tracks:
 
 - **PM track** for product managers, founders, designers, and adjacent operators
 - **Dev track** for engineers shipping code daily
 
-The tutorial happens in one chat thread, on one real codebase, with the user stopping at each exercise. The goal is not to lecture. The goal is to let the user feel what Nimbalyst is good at within 35 to 45 minutes.
+The tutorial happens in one chat thread, on one real codebase, with the user stopping at each exercise. The goal is not to lecture. The goal is to let the user feel what Nimbalyst is good at within 45 to 55 minutes.
 
 
 ## Outcomes
@@ -44,6 +57,7 @@ By the end, the user should have:
 - a few useful local docs (`CLAUDE.md`, plans, notes) and real seeded tracker items (tasks and decisions) visible in `Cmd+T`
 - a clear sense of Files Mode, Agent Mode, Plan Mode, diff review, and worktrees
 - one concrete artifact they produced themselves, not just watched the agent produce
+- a Wiki for the demo project in Wiki mode's Local section, built from their own tutorial work: a Home page, a writing guide they edited, linked pages, decisions and open questions, a visual page, a table of typed pages, and page history they have compared and restored, plus the experience of a fresh session picking up the work from it
 
 ## Tool assumptions and fallbacks
 
@@ -65,6 +79,7 @@ This tutorial assumes some capabilities that may not exist in every session. Do 
 - worktree support
 - `developer_git_commit_proposal`
 - tracker mode and tracker tools
+- the Wiki extension (off by default; carries the wiki setup skill) and Wiki mode
 
 ### Fallback rules
 
@@ -75,6 +90,8 @@ This tutorial assumes some capabilities that may not exist in every session. Do 
 - If `display_to_user` is unavailable: summarize the data in prose and, if needed, write the aggregate output to a markdown file instead of rendering charts inline.
 - If `developer_git_commit_proposal` is unavailable: skip the commit-widget lesson and explain that commit flow depends on the host environment.
 - If tracker mode or tracker tools are unavailable: skip the shared tracker session and say that tracker-native workflows depend on the host environment.
+- If the Wiki extension cannot be turned on, or the wiki setup skill does not load in this session: run Chapter 4 with the wiki page tools (`listPages`, `createSharedDoc`, `importFileToPages`, `applyCollabDocEdit`, `moveSharedItem`, `setPageFields`, with `section: personal`) following the same steps, including the discovery questions; they work without the extension. Say once that the extension adds the setup guidance and the writing guide's base text, and where to turn it on later (**Settings → Extensions → Installed → Wiki**).
+- If Wiki is missing from the navigation gutter and `Cmd+D` does nothing, or Wiki mode has no Local section: the build is older than the Wiki. Say so plainly, tell the user to update Nimbalyst and come back with `go to chapter 4`, record `wikiReady: false`, and go to the recap.
 - If the user does not want to clone the demo: stop. The tutorial is hands-on by design and a narrate-only version teaches nothing useful that the doc itself doesn't already. There is no "use my own repo" path either, the exercises don't translate.
 
 ## How to start
@@ -131,7 +148,8 @@ Before pre-flight, tell the user:
   - `go to chapter N` → jump to that chapter, noting that earlier setup may be incomplete, and offer to backfill if anything required is missing.
 - Never use em dashes.
 - **Do not use the word "beat" or "beats" anywhere in chat with the user.** Use "step," "stage," "section," "is better than," or whatever fits the sentence. The word is overused, sounds AI-generated, and doesn't add anything.
-- Point at UI with prose and the keyboard shortcut. Use spatial cues correctly: left sidebar is the sessions list (and file tree in Files Mode); right-side panel in Agent Mode is the edited-files list; center is the chat transcript / editor; top toolbar runs across the top; the Plan Mode toggle and input live in the bar directly above the message input; the diff approval bar is at the top of the editor in Files Mode. Do not say the edited-files list is "on the left", it is on the right.
+- Point at UI with prose and the keyboard shortcut. Use spatial cues correctly: left sidebar is the sessions list (and file tree in Files Mode); right-side panel in Agent Mode is the edited-files list; center is the chat transcript / editor; top toolbar runs across the top; the Plan Mode toggle and input live in the bar directly above the message input; the diff approval bar is at the top of the editor in Files Mode; **Wiki** is in the navigation gutter, the narrow strip of icons along the far left edge of the window (`Cmd+D`), and its page tree on the left has a **Local** section; the **View History** clock button is in the editor header at the top of an open page. Do not say the edited-files list is "on the left", it is on the right.
+- **Wiki rules.** Say "Wiki," never "knowledge base" or "agent memory." The Wiki is for the person: agents distill their work into it so the person can think, organize, prioritize, and set direction, and the person reads it, edits it, and decides in it. Agents reading it before a task is at most a passing clause. Agents write pages directly; never ask the user to approve a page before you write it, and never describe a propose-and-approve flow. Wiki pages do not get the red/green diff bar; page history is how the user sees and undoes an agent's change. The personal (Local) Wiki is free and needs no account; the Team section is part of Nimbalyst Teams, which is paid. Some UI still calls the Local section **Personal** (the Copy to Wiki dialog's **Copy to Personal** button, the "Copied to Personal" toast, the "No personal pages yet." empty state); quote those labels as they appear and say once that Personal and Local are the same place.
 - **Always use the user's OS keyboard language.** Detect the OS once at the start of the tutorial (Mac, Windows, or Linux) and store it in progress as `os`. Translate every shortcut before saying it:
   - On Mac: `Cmd`, `Option`, `Ctrl`
   - On Windows/Linux: `Ctrl` (replaces `Cmd`), `Alt` (replaces `Option`)
@@ -218,7 +236,7 @@ Then ask whether to resume or restart with `AskUserQuestion`.
 
 Say this, or very close to it:
 
-> Quick frame before we start. Code is cheap to generate now. What still takes work is figuring out what to build, building it well, keeping multiple agents pointed in the same direction, and reviewing what they did. That is what Nimbalyst is built for, and that is what we are going to practice in the next 35 to 45 minutes. We will be working on a real codebase, and you can pause anytime.
+> Quick frame before we start. Code is cheap to generate now. What still takes work is figuring out what to build, building it well, keeping multiple agents pointed in the same direction, and reviewing what they did. That is what Nimbalyst is built for, and that is what we are going to practice in the next 45 to 55 minutes. We will be working on a real codebase, and you can pause anytime.
 
 ## 4. Explain the permission system
 
@@ -337,6 +355,10 @@ Tell the user, in chat:
 Wait for them to confirm. Re-verify with `git --version`.
 
 **If install fails on any platform:** explain plainly what failed (most likely permissions or network), give them the manual install link, and stop the tutorial. Don't pretend to continue without git.
+
+### Wiki extension check
+
+Quietly call `extensions_list` and find the **Wiki** extension (id `com.nimbalyst.knowledge`, off by default). It carries the wiki setup skill Chapter 4 uses. If it is already on, say nothing. If it is off, ask once with `AskUserQuestion`, saying it is free and needs no account: "Chapter 4 builds a Wiki for this project. Turn on the Wiki extension now?" with `Turn it on` / `Not now`. On `Turn it on`, call `extension_set_enabled` and tell the user where the switch lives: **Settings → Extensions → Installed → Wiki**. If the call fails or the extension is not listed, note it and use the Chapter 4 fallback. On `Not now`, ask again when Chapter 4 starts.
 
 ### Summary before moving on
 
@@ -923,6 +945,8 @@ When the commit proposal card renders, walk them through it:
 
 > You turned research into a plan, mapped it onto work, read the codebase without drowning in it, made one safe UI change, packaged the work cleanly, and now have an architecture diagram you can keep current. None of that required an engineer.
 
+Then go to Chapter 4: Wiki.
+
 ---
 
 # DEV TRACK
@@ -1431,6 +1455,159 @@ Walk through what the agent comes back with:
 
 > You mapped the codebase, planned the change, split the work, tested it, reviewed it, committed it, and opened a PR. That is the full loop.
 
+Then go to Chapter 4: Wiki.
+
+---
+
+# CHAPTER 4: WIKI (both tracks)
+
+> Running agents across research, plans, mockups, and worktrees produces a lot, fast, and it gets hard to hold in your head. The Wiki is where your agents distill that work for you: the pages you need to think, organize, prioritize, and set direction. You read it, edit it, and decide in it.
+
+Run this chapter in the main tutorial session for both tracks (dev: not inside a worktree session; every worktree of this repo shares the same Wiki anyway). About twelve minutes. Stage-gate every exercise as usual.
+
+Track inputs used below:
+
+- **PM:** the work is the HackerNews Ads product. Sources: `nimbalyst-local/plans/hackernews-ads.md`, `nimbalyst-local/Product/Briefs/ads-go-no-go.md`, and the rest of `nimbalyst-local/Product/`. Visual: `nimbalyst-local/mockups/ads-campaign-creation.mockup.html`.
+- **Dev:** the work is comment editing with a grace window. Sources: `notes/architecture.md` and `plans/comment-editing.md`. Visual: `notes/architecture.excalidraw`.
+
+If the Wiki extension is still off from pre-flight, ask once now (same question, same fallback).
+
+### Exercise 4.1: Set up the Wiki
+
+**Teach first (in chat):** one sentence: the Wiki is plain markdown files in this project (`nimbalyst-local/wiki`), free, no account, and the agent sets it up by asking you a few questions first.
+
+Have the user paste (use the PM or dev bracket):
+
+> **Paste this:**
+>
+> Set up a Wiki for this project in the Local section. It's for me, to keep track of [PM: the HackerNews Ads work / dev: the comment-editing feature and how this codebase fits together] and to decide what comes next. Ask me what you need to know first.
+
+Agent instructions: invoke the wiki setup skill yourself (`/wiki:setup`, from the Wiki extension) with `section: personal` (the Local section). Let it ask its discovery questions (audience, purpose, sources, depth) in one `PromptForUserInput`, pre-filled from what you know of the user and the track inputs above. Do not answer them for the user. Do not define types in this exercise even if they come up; that is 4.6. Report with the Home link and the pages created.
+
+When the setup questions appear, tell the user: answer in your own words; the suggested answers are only a start.
+
+When the report lands, tell the user:
+
+> Press `Cmd+D`, or click **Wiki** in the navigation gutter, the narrow strip of icons along the far left edge of the window. The Wiki opens on Home. In the tree on the left, the **Local** section holds everything we just made, with **Home**, **Search**, and **Types** rows above the pages. Pages open in the same editor as any markdown file. You'll see a note that team pages need sign-in; that's the Team section, which we cover at the end of this chapter.
+
+<!-- TODO(screenshot), agent: skip this comment, do not mention it. Needed: Wiki mode with the Local section of a fresh tutorial wiki (Home, How we write this wiki, Product or Design starter pages) and Home open in the center. Save as images/wiki-local-section.webp. -->
+
+Confirm with `AskUserQuestion`: `Yes, I see it / Show me where / Skip`.
+
+### Exercise 4.2: Make the writing guide yours
+
+**Teach first (in chat):** setup installed a page called "How we write this wiki." It is the rules for every page in this Wiki: how decisions are written, how pages link, what goes where. It is an ordinary page you can edit, and setup never overwrites it.
+
+Tell the user:
+
+> Open **How we write this wiki** from the tree on the left and read it. Then change one rule by hand to match how you want your Wiki to read. For example, add "Lead every page with what is decided, then what is still open." Save with `Cmd+S`.
+
+Wait for them to confirm. Then one line: every agent that writes a page here reads this guide first, so the rule you just wrote shapes every page they write.
+
+### Exercise 4.3: Links between pages
+
+**Stage 1: ask for links.** Have the user paste:
+
+> **Paste this:**
+>
+> Read the pages in my Wiki and link them where one page relies on another, in the prose, not as a list at the bottom. Add a short "Where things stand" paragraph to Home that links to the pages I'd open first.
+
+**Stage 2: follow them.** Tell the user:
+
+> Open Home and click one of the new links in "Where things stand." It opens that page. Follow one more link from there. Links are how you move around the Wiki, and they are how a page points at the place a decision lives instead of copying it.
+
+### Exercise 4.4: Decisions and open questions
+
+**Teach first (in chat):** in this Wiki a decision is a sentence in the page it affects, marked as decided, with who decided and when. An open question is a sentence marked the same way. Nothing goes in a separate decision log, so the page always says what is true now.
+
+**Stage 1: record what this tutorial decided.** Have the user paste:
+
+> **Paste this:**
+>
+> Record in the Wiki what I decided during this tutorial and what's still open, each in the page it affects. Only things I actually said or chose; ask me if you're not sure.
+
+Agent instructions: follow the wiki update skill's rules for marks (`/wiki:update`). Candidates come only from this session: PM, the go/no-go recommendation they kept in the brief, the plan's v1 scope, and their mockup v2 feedback; dev, the plan they agreed in Plan Mode, the pushback they gave, and the review fixes they applied. Never invent a decision, a reason, or a quote.
+
+**Stage 2: mark one by hand.** Tell the user:
+
+> Open a page with a sentence that is still unsettled for you. Select that sentence; in the small toolbar that appears, choose **Mark open question** (or **Mark decided** if you've made up your mind). It gets an **OPEN** or **DECIDED** chip, just like the ones the agent wrote.
+
+**Stage 3: see them all in one place.** Tell the user:
+
+> Open Home. On a new line under the intro, type `/` and choose **Decisions list**, then do the same for **Open questions list**. Both lists collect every marked sentence in the Wiki and link to the page each one lives in. When you answer an open question, change its sentence in its page and mark it decided; the list updates itself.
+
+Checkpoint, one line: the open questions list is your to-do list for thinking; the decisions list is what you can stop re-arguing.
+
+### Exercise 4.5: A visual page
+
+![Mockup editor](https://raw.githubusercontent.com/nimbalyst/skills/main/skills/getting-started/images/editor-mockup.webp)
+
+**Teach first (in chat):** a Wiki page does not have to be text. A mockup, an Excalidraw diagram, a mind map, a data model, or a spreadsheet can be a page too, and it opens in its own editor.
+
+Tell the user (PM: the mockup; dev: the diagram):
+
+> Switch to Files Mode (`Cmd+E`), since this step starts from the file tree. Right-click [PM: `nimbalyst-local/mockups/ads-campaign-creation.mockup.html` / dev: `notes/architecture.excalidraw`] in the tree on the left and choose **Copy to Wiki...** In the dialog, click **Copy to Personal** (Personal is what this dialog calls the Local section). The original file stays where it is; the Wiki gets its own copy.
+
+When they see the "Copied to Personal" toast, tell them:
+
+> Back in Wiki mode (`Cmd+D`), the new page sits in the Local section. Drag it under the page it belongs with, then open it: it opens in the [mockup / Excalidraw] editor, and you can edit it like any other page.
+
+### Exercise 4.6: A table of typed pages
+
+**Teach first (in chat):** when you keep several of the same kind of thing and want to compare them, give them a type. Each one becomes a page with a few fields in its header, and the type itself is a page with a table of all of them.
+
+Have the user paste (use the PM or dev bracket):
+
+> **Paste this:**
+>
+> [PM: Create a Feature type in my Wiki with status, priority, and owner fields. Put it under the page about the ads product, write two sentences on what belongs in it, and add a Feature page for each v1 feature in @nimbalyst-local/plans/hackernews-ads.md with its fields filled in from the plan. / dev: Create a Module type in my Wiki with layer (frontend, API, data), owner, and maturity fields. Put it under the page about how the codebase fits together, write two sentences on what belongs in it, and add a Module page for each main module in @notes/architecture.md with its fields filled in.] Leave owner empty where you don't know it.
+
+Agent instructions: follow the setup skill's "Types" step: `tracker_define_type` with a small schema, then `moveSharedItem` with `kind: type` and `section: personal` to place it, then create the typed pages and set fields with `setPageFields`. Do not invent owners.
+
+When it lands, tell the user:
+
+> In Wiki mode, click the new type in the tree. It opens as a page: the two sentences on top, then a table with a row for every [Feature / Module]. Click one row to open its page: the fields sit in one row under the title. Change one field by hand, for example set an owner or a status, then go back to the type page and see the table reflect it. The **Types** row above the tree lists every type in this Wiki.
+
+### Exercise 4.7: Page history
+
+**Teach first (in chat):** agents write Wiki pages directly; there is no approval step. Page history is how you review and undo: every save of your edits and every agent edit leaves a version.
+
+Tell the user:
+
+> Open any page the agent wrote in this chapter and change a sentence by hand. Save with `Cmd+S`. Then click the clock icon (**View History**) in the editor header at the top, or press `Cmd+Y`. Click a version to see what changed in red and green; `Cmd+click` two versions to compare them with each other. Pick the agent's version and click **Restore This Version**, then open history again: your edit is still there as a version, so nothing is lost either way.
+
+<!-- TODO(screenshot), agent: skip this comment, do not mention it. Needed: the History dialog over a Local wiki page with two versions compared (Cmd+click), red/green diff, Restore This Version visible. Save as images/wiki-page-history.webp. -->
+
+Wait for them to confirm, and let them restore whichever version they actually want.
+
+### Exercise 4.8: A fresh session picks up the work
+
+**Teach first (in chat):** this is what the Wiki is for day to day. You come back tomorrow, start a new session, and the Wiki is where you and the agent see where things stand.
+
+**Stage 1: start fresh.** Tell the user to start a new session from the **+** at the top of the sessions list on the left (Agent Mode, `Cmd+K`). In that new session, have them paste:
+
+> **Paste this:**
+>
+> Read my Wiki in the Local section, starting from Home. Tell me where [PM: the HackerNews Ads work / dev: the comment-editing feature] stands, what's decided, what's still open, and the one thing you'd do next. Don't change anything yet.
+
+**Stage 2: you decide.** When the answer comes back, tell the user:
+
+> Read its summary against your Wiki. Then decide: pick the next step yourself, in the Wiki. Answer one open question in its page and mark it decided, or write the next step into Home. The new session works from what you decided, not the other way around.
+
+Then have them come back to the tutorial session: before telling them, inspect the visible sessions list or use the available Nimbalyst session tools to get the tutorial session's exact title, and quote it verbatim.
+
+### Taking it to a team, and using it without the app
+
+No exercise; say this, or close to it:
+
+> Everything you built is in the **Local** section: plain files in this project, free, no account. Nimbalyst Teams (paid) adds a **Team** section in the same Wiki mode: pages shared live with your teammates, with history, comments, and access managed by your team. Plain pages move across with **Move to Team...** on a page's menu.
+>
+> You also don't need the app open to use your Wiki. The nimbalyst-wiki plugin brings it to Claude Code and Codex, `nim wiki` reads and writes it from any terminal (`nim wiki serve` opens it in your browser), and any agent that speaks MCP can use it through `nim mcp`.
+
+**Chapter 4 checkpoint**
+
+> You set up a Wiki from your own work, made its writing guide yours, linked its pages, recorded decisions and open questions, added a visual page and a table of typed pages, walked page history, and watched a fresh session pick up from it. The agents did the writing; you did the reading, the editing, and the deciding.
+
 ---
 
 # TRACKER APPENDIX (shared, optional)
@@ -1486,6 +1663,7 @@ Keep this short and tie it back to what the user actually did.
 4. Use AI for synthesis, not just drafting.
 5. Keep artifacts alive in files, not buried in chat.
 6. Learn enough of the codebase to make sharper product calls.
+7. Decide in the Wiki, where the decision lives in the page it affects.
 
 ### Dev track
 
@@ -1495,6 +1673,7 @@ Keep this short and tie it back to what the user actually did.
 4. Keep tests in the loop, not at the end.
 5. Treat AI review as a cheap second pass, not as truth.
 6. Keep the final diff small enough for a human to trust.
+7. Decide in the Wiki, where the decision lives in the page it affects.
 
 ## Extension surfaces and where to find them
 
@@ -1586,6 +1765,8 @@ If they pick "open existing": tell them to press `Cmd+P`, click **Open Workspace
 
 If they pick "create new": tell them to press `Cmd+P`, click **Create New Workspace**, pick a parent folder and name (e.g., `~/MyNewProject`), and click Create. Tell them their first prompt there can be as simple as "I want to build [thing]. Start me with a CLAUDE.md and a plan in plans/." The agent takes it from there.
 
+For either choice, add one line: once the new workspace has some real work in it, ask for a Wiki there the same way as in Chapter 4 ("Set up a Wiki for this project in the Local section. It's for me... Ask me what you need to know first.").
+
 If they say later: wrap up cleanly. "Great. Whenever you're ready, `Cmd+P` is the doorway. Re-run `/tutorial` anytime if you want a refresher on a specific surface."
 
 ### Final close
@@ -1597,6 +1778,7 @@ Once they've either opened a real workspace or told you they'll do it later:
 > 1. **Re-run `/tutorial`** if you want to revisit a specific chapter, say "go to chapter 3" when it starts.
 > 2. **Build slash commands for prompts you find yourself repeating.** That's how you turn a one-off into a habit.
 > 3. **When the agent does something well, capture it in `CLAUDE.md`.** When it does something badly, also capture the fix in `CLAUDE.md`. Both make the next session sharper.
+> 4. **Keep your Wiki where you decide.** At the end of a session with real work in it, ask the agent to record what you decided and what's still open in the Wiki, then read it, fix what's wrong, and set the next step there.
 
 ---
 
@@ -1627,6 +1809,16 @@ Shared:
 - `developer_git_commit_proposal`
 - `display_to_user`
 - `@file` references for grounding
+- the Wiki (Chapter 4): the Wiki extension and its setup and update skills, Wiki mode and its Local section, the writing guide page, links, decision and open-question marks with the Decisions list and Open questions list blocks, Copy to Wiki..., a type with typed pages and its table, page history with compare and restore, and a fresh session working from the Wiki
+
+## Wiki references
+
+- Wiki mode: **Wiki** in the navigation gutter, `Cmd+D`. Local section: plain files in `nimbalyst-local/wiki` (or the folder named in `.nimbalyst/local-wiki.json`), free, no account. Team section: Nimbalyst Teams (paid).
+- Skills (from the Wiki extension, **Settings → Extensions → Installed → Wiki**): `/wiki:setup` and `/wiki:update`. The agent invokes them; user prompts stay plain English.
+- Agent tools: `listPages`, `searchPages`, `readCollabDoc`, `createSharedDoc`, `applyCollabDocEdit`, `importFileToPages`, `moveSharedItem`, `setPageType`, `setPageFields`, and `tracker_define_type` for types. Use `section: personal` for the Local section.
+- Marks: select a sentence, then **Mark decided** or **Mark open question** in the text toolbar. Lists: `/` then **Decisions list** or **Open questions list**.
+- History: **View History** (clock icon in the editor header) or `Cmd+Y`; `Cmd+click` two versions to compare; **Restore This Version**.
+- Without the app: the nimbalyst-wiki plugin for Claude Code and Codex, `nim wiki` (`nim wiki serve` for a browser view), and `nim mcp` for any MCP agent.
 
 ## Tracker workflows and references
 
@@ -1644,6 +1836,8 @@ Shared:
 - **Toggle AI panel**: `Cmd+Shift+A`
 - **Plan Mode toggle**: in the bar above the message input, `Shift+Tab` when supported
 - **Terminal panel**: `Ctrl+\``
+- **Wiki Mode**: `Cmd+D`
+- **Page or file history**: `Cmd+Y`
 
 ## When things go sideways
 
@@ -1666,6 +1860,8 @@ Shared:
   "tutorialRepoPath": "<absolute path to the cloned demo workspace root>",
   "demoPath": "<absolute path to the workspace root; the demo was pulled in here, so this equals workspaceRoot and tutorialRepoPath>",
   "worktreesAvailable": true,
+  "wikiReady": true,
+  "wikiSkill": true,
   "userProfile": {
     "role": "...",
     "productArea": "...",
@@ -1676,7 +1872,7 @@ Shared:
   "environment": {
     "host": "nimbalyst"
   },
-  "currentChapter": "pre-flight | 1 | 2 | 3 | recap | complete",
+  "currentChapter": "pre-flight | 1 | 2 | 3 | 4 | recap | complete",
   "lastCompletedExercise": "...",
   "completedChapters": [],
   "exercisesCompleted": 0

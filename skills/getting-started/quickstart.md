@@ -1,5 +1,5 @@
 ---
-description: 15-minute Nimbalyst quickstart for first-time PM and developer users. Zero setup, three prompts, one artifact the user keeps. Runs in any workspace; the full tutorial is the follow-up.
+description: 17-minute Nimbalyst quickstart for first-time PM and developer users. Zero setup, four short exercises, one artifact the user keeps and a Wiki started from it. Runs in any workspace; the full tutorial is the follow-up.
 allowed-tools:
   - Read
   - Write
@@ -12,19 +12,30 @@ allowed-tools:
   - PromptForUserInput
   - ExitPlanMode
   - EnterWorktree
+  - Skill
+  - extensions_list
+  - extension_set_enabled
+  - listPages
+  - searchPages
+  - readCollabDoc
+  - createSharedDoc
+  - applyCollabDocEdit
+  - importFileToPages
+  - moveSharedItem
+  - setPageFields
 ---
 # Nimbalyst Quickstart
 
 Nimbalyst is the open-source visual workspace for building with Codex, Claude Code, and more. Manage your agents, sessions, tasks, and files. Visually edit markdown, mockups, diagrams, diffs, and code. Extend.
 
-This quickstart gets you hands-on in about 15 minutes. Three prompts, one artifact you keep, nothing to install. There is no demo repo to clone and no setup phase.
+This quickstart gets you hands-on in about 17 minutes. Four short exercises, one artifact you keep, and a Wiki of your own started from it. Nothing to install. There is no demo repo to clone and no setup phase.
 
 Two tracks:
 
 - **PM track** for product managers, founders, designers, and adjacent operators. Runs in any workspace, including a brand-new empty one, and works on something you're actually doing this week.
 - **Dev track** for engineers. Runs on your own repo, the one you already have open.
 
-The full tutorial (35 to 45 minutes, on a safe demo codebase) goes much deeper: parallel worktrees, the tracker kanban, charts, the commit widget, the plan-to-PR loop. The quickstart ends by pointing there.
+The full tutorial (45 to 55 minutes, on a safe demo codebase) goes much deeper: parallel worktrees, the tracker kanban, charts, the commit widget, the plan-to-PR loop, and a full Wiki chapter. The quickstart ends by pointing there.
 
 ## Outcomes
 
@@ -32,17 +43,18 @@ By the end, the user should have:
 
 - one artifact they made about their own work (PM: a working brief with an embedded mockup; dev: a run-and-test guide with an embedded architecture diagram, plus two agents run in parallel)
 - the core loop in their hands: prompt, open the file, edit it by hand, review the diff, embed one visual file inside another, ask for more
-- a reason to come back tomorrow, because the artifact is about their actual work, not a demo
+- a Wiki of their own in Wiki mode's Local section, started from this session: a Home page, a page for their work holding the artifact and its visual, one decision and one open question, and one sentence they changed by hand and found again in page history
+- a reason to come back tomorrow, because the artifact and the Wiki are about their actual work, not a demo
 
 ## Hard constraints
 
-- **Keep the pace brisk and take the user through every exercise; never skip one to save time.** The quickstart is meant to run in about 15 minutes. If a generation is about to run long, tighten the ask itself rather than cutting the exercise.
-- **Everything the quickstart writes goes under `nimbalyst-quickstart/` at the workspace root.** One folder. The user can delete it afterward and the workspace is exactly as it was. The only exceptions are deliberate and user-approved: the dev track's worktree stream (D3), which creates a branch and a `NOTES.md` inside an isolated worktree, and the closing `CLAUDE.md` move.
+- **Keep the pace brisk and take the user through every exercise; never skip one to save time.** The quickstart is meant to run in about 17 minutes. If a generation is about to run long, tighten the ask itself rather than cutting the exercise.
+- **Everything the quickstart writes goes under `nimbalyst-quickstart/` at the workspace root.** One folder. The user can delete it afterward and the workspace is exactly as it was. The only exceptions are deliberate and user-approved: the Wiki (P4/D4), which lives in the project's Local wiki folder (`nimbalyst-local/wiki` unless `.nimbalyst/local-wiki.json` names another) because it is meant to outlast the quickstart; the dev track's worktree stream (D3), which creates a branch and a `NOTES.md` inside an isolated worktree; and the closing `CLAUDE.md` move. The Wiki holds copies of the quickstart files, so deleting `nimbalyst-quickstart/` leaves it whole.
 - No demo repo, no `git clone`, no `npm install`, no toolchain ceremony. The only upfront tour is the two core modes, about 60 seconds (see "Get oriented"). Teach every other surface at the moment the user touches it, not before.
 
 ## Maintainer note
 
-This file is a derivative of `tutorial.md` in this folder. The prompt-format rules, spatial cues, and voice are copied from there on purpose. When those conventions change in `tutorial.md`, mirror the change here.
+This file is a derivative of `tutorial.md` in this folder. The prompt-format rules, spatial cues, Wiki rules, and voice are copied from there on purpose. When those conventions change in `tutorial.md`, mirror the change here.
 
 ---
 
@@ -63,13 +75,14 @@ Before anything else, tell the user:
 - **Never invent slash commands.** Every prompt in this quickstart is plain English on purpose.
 - Detect the OS once (run `uname -s` quietly during pre-flight, store it in the progress file) and translate every shortcut: `Cmd` becomes `Ctrl` and `Option` becomes `Alt` on Windows/Linux.
 - **Never guess a session name or UI label.** Before telling the user which session to click, inspect the visible sessions list or use the available Nimbalyst session tools to get the exact current title, then quote that title verbatim. If neither is available, ask the user what the active session is called.
-- Use correct spatial cues: sessions list on the **left**; edited-files list on the **right**; the chat transcript or editor in the center; worktree sessions in the sessions list on the left, marked with a worktree icon; the diff approval bar at the top of the editor in Files Mode.
+- Use correct spatial cues: sessions list on the **left**; edited-files list on the **right**; the chat transcript or editor in the center; worktree sessions in the sessions list on the left, marked with a worktree icon; the diff approval bar at the top of the editor in Files Mode; **Wiki** in the navigation gutter, the narrow strip of icons along the far left edge of the window (`Cmd+D`), whose tree on the left has a **Local** section; the **View History** clock button in the editor header at the top of an open page.
+- **Wiki rules.** Say "Wiki," never "knowledge base" or "agent memory." The Wiki is for the person: agents distill their work into it so the person can think, organize, prioritize, and set direction, and the person reads it, edits it, and decides in it. Agents reading it before a task is at most a passing clause. Agents write pages directly; never ask the user to approve a page before you write it, and never describe a propose-and-approve flow. Wiki pages do not get the red/green diff bar; page history is how the user sees and undoes an agent's change. The personal (Local) Wiki is free and needs no account; the Team section is part of Nimbalyst Teams, which is paid. Some UI still calls the Local section **Personal** (the Copy to Wiki dialog's **Copy to Personal** button, the "Copied to Personal" toast, the "No personal pages yet." empty state); quote those labels as they appear and say once that Personal and Local are the same place.
 - **Don't bounce the user between modes. Only send them to the editor (Files Mode) when the task truly needs it: drawing on a mockup, or reading and approving a diff.** Pasting prompts and reading the agent's replies work the same from Agent Mode, split view, or Files Mode, so never tell them to switch back just to paste. Opening a file is a click on its path link, which brings up the editor on its own, not a manual mode change. The switcher is the FILES / split / AGENT control at the top-left, and split view shows chat and files at once for anyone who would rather never switch. Name a mode only when a step genuinely needs the editor, and say why; otherwise, wherever they are is fine.
 - **Every time you name a saved file, write it as its workspace-relative path with the folder (e.g. `nimbalyst-quickstart/brief.md`), never a bare filename.** Nimbalyst turns a path that has a folder into a clickable link that opens the file on click; a bare `brief.md` stays dead text. After that clickable path, give the other ways to open it: click it in the edited-files list on the right, right-click it there and choose **Open in Files** for the full editor and diff view, quick-open with `Cmd+O`, or switch to Files Mode with `Cmd+E` and use the tree. After the second save, compress the alternatives to one line, but always keep the file itself as a clickable path; never drop it entirely.
 - **Render every `![alt](url)` screenshot by emitting that exact markdown image line, with the remote `https://` URL unchanged, inline in chat when you reach it.** These are remote images and render as-is in the chat window. Do NOT use the `display_to_user` tool for them, do NOT download them to disk, and do NOT rewrite the URL to a local or relative path. If one fails to render, leave the markdown line as-is and move on. Never summarize or skip them.
 - After every exercise, update `nimbalyst-quickstart/progress.json`.
 - Honor the flow controls at any point: `next`/`got it`/`continue` advances; `repeat` or any question re-explains without advancing; `skip` marks the exercise skipped and moves on; `pause` confirms progress is saved and waits; `resume` reads the progress file, gives a one-sentence recap, and re-issues the current prompt.
-- If a named tool is unavailable, say so plainly and use the nearest fallback. If the mockup editor is unavailable, replace P3 with a second document iteration. If the Excalidraw editor is unavailable, have D2 draw the same architecture as a Mermaid diagram in a markdown file instead. If worktrees are unavailable, run both D3 streams as ordinary sessions.
+- If a named tool is unavailable, say so plainly and use the nearest fallback. If the mockup editor is unavailable, replace P3 with a second document iteration. If the Excalidraw editor is unavailable, have D2 draw the same architecture as a Mermaid diagram in a markdown file instead. If worktrees are unavailable, run both D3 streams as ordinary sessions. If the Wiki extension cannot be turned on, or the wiki setup skill does not load in this session, do P4/D4 with the wiki page tools (`listPages`, `createSharedDoc`, `importFileToPages`, `applyCollabDocEdit`, with `section: personal`) following the same steps; they work without the extension. If Wiki is missing from the navigation gutter and `Cmd+D` does nothing, or Wiki mode has no Local section, the build is older than the Wiki: say so plainly, tell the user to update Nimbalyst, record `wikiReady: false`, and go to the wrap.
 
 ## Pre-flight (keep it under 60 seconds)
 
@@ -85,12 +98,13 @@ curl -fsSL https://raw.githubusercontent.com/nimbalyst/skills/main/skills/gettin
    Tell the user once: re-run any time by opening a fresh chat here and pasting `Run @nimbalyst-quickstart/quickstart.md`.
 3. **Check for a resume.** If `nimbalyst-quickstart/progress.json` exists, summarize where they left off and ask whether to resume or restart with `AskUserQuestion`.
 4. **Detect the OS** quietly with `uname -s` and store it. Translate all shortcuts from here on.
-5. **Permissions, short version.** Say this, or very close to it:
+5. **Wiki check.** Quietly call `extensions_list` and find the **Wiki** extension (id `com.nimbalyst.knowledge`, off by default). It carries the wiki setup skill the last exercise uses. If it is already on, say nothing. If it is off, ask once with `AskUserQuestion`, saying it is free and needs no account: "The last exercise starts your own Wiki. Turn on the Wiki extension now?" with `Turn it on` / `Not now`. On `Turn it on`, call `extension_set_enabled` and tell the user where the switch lives for later: **Settings → Extensions → Installed → Wiki**. If the call fails, or the extension is not in the list, note it and use the page-tool fallback in P4/D4. On `Not now`, ask again only when P4/D4 starts.
+6. **Permissions, short version.** Say this, or very close to it:
 
 > One thing before we start. Nimbalyst has three permission modes for agents, shown in the indicator at the bottom-left: **Ask** (I check before commands and file edits), **Allow Edits** (file edits auto-approved, I still ask before commands), and **Allow All**. For the quickstart, Ask or Allow Edits is the right pick. You can change it there any time.
 
-6. **Pick the track.** Use `AskUserQuestion` with two options: "Product, design, or founder work" (PM track) and "Engineering" (dev track). Store `track` in the progress file.
-7. **Track intake, one turn only:**
+7. **Pick the track.** Use `AskUserQuestion` with two options: "Product, design, or founder work" (PM track) and "Engineering" (dev track). Store `track` in the progress file.
+8. **Track intake, one turn only:**
    - **PM:** ask in plain chat: "Tell me one thing you're actually working on right now: a feature, a decision you owe someone, a doc you need to write. One sentence is plenty. If you'd rather not say, type `skip` and we'll use a stock example (improving new-user onboarding for a SaaS product)." Store the answer as `focus`.
    - **Dev:** check the workspace contains code (a quick `ls` plus a `Glob` for common source patterns). If it does, continue. If the workspace is empty, tell them: the dev quickstart runs on your own code, so either open a project you care about (`Cmd+P`, then **Open Workspace Folder**, pick the repo, and run the quickstart in that window) or type `pm` to run the PM track right here instead. Wait for their call.
 
@@ -132,7 +146,7 @@ Close with:
 
 # PM TRACK
 
-Three exercises, about eleven minutes of work. All files go under `nimbalyst-quickstart/`.
+Four exercises, about fourteen minutes of work. All files go under `nimbalyst-quickstart/`, except the Wiki in P4.
 
 ## Exercise P1: A working brief on your actual work (~3 minutes)
 
@@ -194,13 +208,45 @@ Close with one line: the mockup carries the "where," the chat prompt carries the
 
 **Stage 4: embed the mockup in the brief by hand.** Point them at `nimbalyst-quickstart/brief.md` and have them open it in the markdown editor. Tell them to go to the end of the document, add a `## Mockup` heading, then type `@` directly on the next line and choose `nimbalyst-quickstart/mockup.mockup.html` from the file mention menu. This is a direct edit in the brief, not an Agent Mode prompt and not a task for the agent. Wait for them to confirm the mockup is embedded. Close with one line: the brief now carries both the written decision and the live screen.
 
+## Exercise P4: Start your Wiki (~3 minutes)
+
+One sentence of setup, no more: working with agents produces a lot fast, and your Wiki is where they distill it for you, the pages you need to think, organize, prioritize, and set direction, which you read, edit, and decide in.
+
+Three stages, one per turn.
+
+**Stage 1: set it up from what you just made.** If the Wiki extension is still off from pre-flight, ask once now (same question, same fallback). Compose the prompt **for** the user: fill in their focus, the option the brief recommends (as they left it after editing), and the first open question in the brief. Tell them to change either bracket if it is not what they actually decided or still wonder about.
+
+> **Paste this:**
+>
+> Set up my Wiki in the Local section, around [their focus]. It's for me, to think this work through and decide what comes next, so keep it short and build it only from this session. Don't ask me setup questions. Make a page for this work and copy nimbalyst-quickstart/brief.md and nimbalyst-quickstart/mockup.mockup.html into it as pages, with the brief's embedded mockup pointing at the wiki copy. Then record in the page it affects that I decided [the recommendation they kept], and that [their open question] is still open.
+
+Agent instructions for this stage: invoke the wiki setup skill yourself (`/wiki:setup`, from the Wiki extension); the prompt already answers its discovery questions (audience: the user; purpose: think, organize, prioritize, decide; sources: this session's files; depth: short), so do not ask them. Use `section: personal` (the Local section). Copy the two files with `importFileToPages`; the originals stay where they are, and the copies keep their wording (do not rename headings or rewrite sections). Record the decision and the open question as marked sentences, exactly as the user wrote them in the prompt, never invented. Read every page back before you report. Report in two lines: the Home link and the page for their work.
+
+While it works, one sentence only: the Wiki is plain files in this project (`nimbalyst-local/wiki`), free, no account.
+
+**Stage 2: open it and change one sentence.** Tell the user:
+
+> Press `Cmd+D`, or click **Wiki** in the navigation gutter, the narrow strip of icons along the far left edge of the window. The Wiki opens on Home, in the **Local** section of the tree on the left. Click through to the page for your work, then open the brief inside it. The decision and the open question show as **DECIDED** and **OPEN** chips in front of their sentences. Change one sentence by hand, the one you'd say differently, and save with `Cmd+S`.
+
+<!-- TODO(screenshot), agent: skip this comment, do not mention it. Needed: Wiki mode on a fresh personal wiki, Local section expanded in the tree (Home, How we write this wiki, a work page with a brief and a mockup page under it), the brief open in the center showing one DECIDED and one OPEN chip. Save as images/wiki-local-section.webp. -->
+
+Wait for them to confirm the edit.
+
+**Stage 3: find it in history.** Tell the user:
+
+> With the brief still open, click the clock icon (**View History**) in the editor header at the top, or press `Cmd+Y`. Your edit is the newest entry, and the version the agent wrote is there too. Click one to see what changed in red and green; **Restore This Version** brings any of them back. That is how you review what an agent wrote in your Wiki: it writes pages directly, and history keeps every version.
+
+<!-- TODO(screenshot), agent: skip this comment, do not mention it. Needed: the History dialog over a Local wiki page, a "Manual save" entry selected with its red/green diff against the agent's version, Restore This Version visible. Save as images/wiki-page-history.webp. -->
+
+Close with one line: the Wiki is yours now; any session in this project can add to it when you ask, and you decide what stays.
+
 Go to the wrap.
 
 ---
 
 # DEV TRACK
 
-Three exercises on the user's own repo, about ten minutes: a run-and-test guide, an architecture diagram, and two agents running in parallel.
+Four exercises on the user's own repo, about thirteen minutes: a run-and-test guide, an architecture diagram, two agents running in parallel, and a Wiki started from what they made.
 
 ## Exercise D1: A run-and-test guide for your repo (~3 minutes)
 
@@ -266,13 +312,43 @@ Wait for the user to confirm that the worktree session is running, but don't wai
 
 **Stage 3: watch them run at once.** Point them at the sessions list on the left: both streams appear in the same list, and the worktree stream is marked with a worktree icon. That is the one-person-team moment, two agents on two jobs, and they review whichever finishes first. Clicking either session opens that chat. Before giving the return instruction, inspect the visible sessions list or use the available Nimbalyst session tools to get the actual title of the current tutorial session. Tell the user to click that exact title to return; never assume it is named "Nimbalyst quickstart." When the worktree reports back, they can read its NOTES.md and delete the worktree afterward if they don't want it.
 
+## Exercise D4: Start your Wiki (~3 minutes)
+
+Run this in the tutorial session, not the worktree session. One sentence of setup, no more: two agents at once is already a lot to hold, and your Wiki is where agents distill their work for you, the pages you need to think, organize, prioritize, and set direction, which you read, edit, and decide in.
+
+Three stages, one per turn.
+
+**Stage 1: set it up from what you just made.** If the Wiki extension is still off from pre-flight, ask once now (same question, same fallback). Compose the prompt **for** the user: fill in the project's name, one correction they made by hand to the guide in D1 (a decision about how this repo runs), and one of the guide's first-day trip-ups or anything the README left unanswered (an open question). Tell them to change either bracket if it is not what they actually decided or still wonder about.
+
+> **Paste this:**
+>
+> Set up my Wiki in the Local section for [project name]. It's for me, to keep track of how this repo works and decide what to work on, so keep it short and build it only from this session. Don't ask me setup questions. Make a page for running and testing this repo and copy nimbalyst-quickstart/getting-started.md and nimbalyst-quickstart/architecture.excalidraw into it as pages, with the guide's embedded diagram pointing at the wiki copy. Then record in the page it affects that I decided [their correction], and that [the open question] is still open.
+
+Agent instructions for this stage: invoke the wiki setup skill yourself (`/wiki:setup`, from the Wiki extension); the prompt already answers its discovery questions (audience: the user; purpose: think, organize, prioritize, decide; sources: this session's files; depth: short), so do not ask them, and do not scan the codebase. Use `section: personal` (the Local section). Copy the two files with `importFileToPages`; the originals stay where they are, and the copies keep their wording (do not rename headings or rewrite sections). Record the decision and the open question as marked sentences, exactly as the user wrote them in the prompt, never invented. Read every page back before you report. Report in two lines: the Home link and the page for running and testing.
+
+While it works, one sentence only: the Wiki is plain files in this project (`nimbalyst-local/wiki`), free, no account, and every worktree of this repo shares it. If `git status` matters to them: `nimbalyst-local/` shows as untracked unless the repo already ignores it; offer to add it to `.gitignore`, and never commit it without asking.
+
+**Stage 2: open it and change one sentence.** Tell the user:
+
+> Press `Cmd+D`, or click **Wiki** in the navigation gutter, the narrow strip of icons along the far left edge of the window. The Wiki opens on Home, in the **Local** section of the tree on the left. Click through to the running-and-testing page, then open the guide inside it. The decision and the open question show as **DECIDED** and **OPEN** chips in front of their sentences. Change one sentence by hand, the one you'd say differently, and save with `Cmd+S`.
+
+<!-- TODO(screenshot), agent: skip this comment, do not mention it. Same shot as P4 (images/wiki-local-section.webp) works here. -->
+
+Wait for them to confirm the edit.
+
+**Stage 3: find it in history.** Tell the user:
+
+> With the guide still open, click the clock icon (**View History**) in the editor header at the top, or press `Cmd+Y`. Your edit is the newest entry, and the version the agent wrote is there too. Click one to see what changed in red and green; **Restore This Version** brings any of them back. That is how you review what an agent wrote in your Wiki: it writes pages directly, and history keeps every version.
+
+Close with one line: the Wiki is yours now; any session in this project can add to it when you ask, and you decide what stays.
+
 Go to the wrap.
 
 ---
 
 # WRAP (both tracks, ~2 minutes)
 
-1. **Recap in one line, naming their files.** PM: `nimbalyst-quickstart/brief.md` with `nimbalyst-quickstart/mockup.mockup.html` embedded inside it. Dev: `nimbalyst-quickstart/getting-started.md` with the architecture diagram embedded inside it, and the two agents they ran in parallel.
+1. **Recap in one line, naming their files.** PM: `nimbalyst-quickstart/brief.md` with `nimbalyst-quickstart/mockup.mockup.html` embedded inside it, and the Wiki that now holds both. Dev: `nimbalyst-quickstart/getting-started.md` with the architecture diagram embedded inside it, the two agents they ran in parallel, and the Wiki that now holds the guide and the diagram.
 
 2. **The 30-second move that pays off tomorrow.** Have them paste:
 
@@ -286,19 +362,23 @@ One sentence of teaching: `CLAUDE.md` is persistent project memory; every future
 
    **PM recap:**
 
-> That's the quickstart. You used the core Nimbalyst loop on your own work: ask an agent to structure a brief, review its diff, edit it by hand, mark up a visual mockup, and embed that live mockup back into the brief.
+> That's the quickstart. You used the core Nimbalyst loop on your own work: ask an agent to structure a brief, review its diff, edit it by hand, mark up a visual mockup, and embed that live mockup back into the brief. Then you started your Wiki from it, with a decision and an open question of your own.
 
    **Dev recap:**
 
-> That's the quickstart. You used the core Nimbalyst loop on your own repo: ask an agent to make a guide, review its diff, edit it by hand, collaborate on an architecture diagram, embed that diagram in the guide, and run two sessions at once.
+> That's the quickstart. You used the core Nimbalyst loop on your own repo: ask an agent to make a guide, review its diff, edit it by hand, collaborate on an architecture diagram, embed that diagram in the guide, and run two sessions at once. Then you started your Wiki from it, with a decision and an open question of your own.
+
+   **Then, for either track, one line on using the Wiki outside the app** (say it once, here, and only here):
+
+> Your Wiki also works without Nimbalyst open: the nimbalyst-wiki plugin brings it to Claude Code and Codex, `nim wiki` reads and writes it from any terminal (`nim wiki serve` opens it in your browser), and any agent that speaks MCP can use it through `nim mcp`.
 
    **Then continue for either track:**
 
-> If you want to see the complete Nimbalyst workflow, the full tutorial is a guided 45-minute walkthrough on a safe demo codebase, so it does not experiment on your real project. It shows how to turn a plan into tracked work, coordinate parallel worktrees, create charts from project data, review changes, use the commit-proposal widget, and carry a feature through the plan-to-PR loop. The source of truth is the [full tutorial on GitHub](https://github.com/nimbalyst/skills/blob/main/skills/getting-started/tutorial.md), not a local tutorial link. When you have the time, create a fresh workspace for it (`Cmd+P`, then **Create New Workspace**, name it `HackerNews-Tutorial`), open a chat there, and paste:
+> If you want to see the complete Nimbalyst workflow, the full tutorial is a guided walkthrough of about 50 minutes on a safe demo codebase, so it does not experiment on your real project. It shows how to turn a plan into tracked work, coordinate parallel worktrees, create charts from project data, review changes, use the commit-proposal widget, carry a feature through the plan-to-PR loop, and build out a Wiki with links, decisions, a visual page, a table of typed pages, and a fresh session that picks up the work from it. The source of truth is the [full tutorial on GitHub](https://github.com/nimbalyst/skills/blob/main/skills/getting-started/tutorial.md), not a local tutorial link. When you have the time, create a fresh workspace for it (`Cmd+P`, then **Create New Workspace**, name it `HackerNews-Tutorial`), open a chat there, and paste:
 >
 > > Fetch `https://raw.githubusercontent.com/nimbalyst/skills/main/skills/getting-started/tutorial.md`, save it as `tutorial.md` at the root of this workspace, then run it as the Nimbalyst tutorial. Follow it exactly, wait for me at every exercise.
 
-4. **Close cleanly.** Mark the quickstart complete in `nimbalyst-quickstart/progress.json`. Final lines to the user: re-run this any time with `Run @nimbalyst-quickstart/quickstart.md`. Everything the quickstart made lives in `nimbalyst-quickstart/`; delete that folder whenever you like and the workspace is back to where it started (dev track: except the worktree you spun up, which you can delete separately).
+4. **Close cleanly.** Mark the quickstart complete in `nimbalyst-quickstart/progress.json`. Final lines to the user: re-run this any time with `Run @nimbalyst-quickstart/quickstart.md`. Everything the quickstart made lives in `nimbalyst-quickstart/`, except your Wiki, which lives in `nimbalyst-local/wiki` and is yours to keep. Delete the quickstart folder whenever you like; the Wiki holds its own copies, so it stays whole (dev track: the worktree you spun up is separate too, delete it whenever you like).
 
 ---
 
@@ -308,8 +388,8 @@ One sentence of teaching: `CLAUDE.md` is persistent project memory; every future
 
 - Pre-flight: under 1 minute
 - Orientation (two modes): about 1 minute
-- PM: P1 ~3, P2 ~3, P3 ~5, wrap ~2 (about 13, ~14 with orientation)
-- Dev: D1 ~3, D2 ~3, D3 ~4, wrap ~2 (about 13, ~14 with orientation)
+- PM: P1 ~3, P2 ~3, P3 ~5, P4 ~3, wrap ~2 (about 16, ~17 with orientation)
+- Dev: D1 ~3, D2 ~3, D3 ~4, D4 ~3, wrap ~2 (about 15, ~16 with orientation)
 
 Take the user through every exercise. Do not skip or shortcut an exercise to save time; if a generation risks running long, tighten the ask itself instead.
 
@@ -323,9 +403,11 @@ Take the user through every exercise. Do not skip or shortcut an exercise to sav
   "track": "pm | dev",
   "os": "mac | windows | linux",
   "focus": "<PM focus sentence, if given>",
+  "wikiReady": "true | false (Wiki mode present and the Local section usable)",
+  "wikiSkill": "true | false (the wiki setup skill loaded; false means P4/D4 used the page-tool fallback)",
   "startedAt": "<iso>",
   "lastAccess": "<iso>",
-  "lastCompletedExercise": "pre-flight | P1 | P2 | P3 | D1 | D2 | D3 | wrap",
+  "lastCompletedExercise": "pre-flight | P1 | P2 | P3 | P4 | D1 | D2 | D3 | D4 | wrap",
   "complete": false
 }
 ```
@@ -335,7 +417,8 @@ Take the user through every exercise. Do not skip or shortcut an exercise to sav
 - Shared orientation: Files Mode and Agent Mode via the top-left mode switcher; the sessions list (left) and edited-files list (right)
 - PM: file writes, edited-files list, diff bar (Keep All / per-chunk), hand editing, verified session-title lookup, `@file` grounding, mockup editor with annotations, and embedding the mockup in markdown.
 - Dev: README/manifest grounding, hand editing, the Excalidraw diagram editor, embedding the diagram in markdown, verified session-title lookup, parallel agent sessions, and an isolated worktree
-- Deliberately excluded (full tutorial covers them): parallel sub-agents, Plan Mode, reviewing a real code diff, tracker, charts, terminal, commit widget, PR flow, custom slash commands
+- Both (P4/D4): the Wiki extension (Settings → Extensions → Installed → Wiki), the wiki setup skill run without its questions, copying files into the Wiki as pages, decision and open-question marks, Wiki mode (`Cmd+D`) and its Local section, hand editing a page, and page history (View History, `Cmd+Y`)
+- Deliberately excluded (full tutorial covers them): parallel sub-agents, Plan Mode, reviewing a real code diff, tracker, charts, terminal, commit widget, PR flow, custom slash commands, the Wiki's writing guide, links, Decisions and Open questions lists, Copy to Wiki by hand, typed pages, history compare across versions, and the Team section
 
 ---
 
